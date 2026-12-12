@@ -2269,7 +2269,7 @@ const MANUAIS_DB = [
   { senha: 'alinemadrinha', nome: 'Aline', papel: 'Madrinha', genero: 'f', arquivo: 'manual-madrinha.html', convite: 'padrinho' },
   { senha: 'alanamadrinha', nome: 'Alana', papel: 'Madrinha', genero: 'f', arquivo: 'manual-madrinha.html', convite: 'padrinho' },
   { senha: 'manzanomadrinha', nome: 'Adriana Manzano', papel: 'Madrinha', genero: 'f', arquivo: 'manual-madrinha.html', convite: 'padrinho' },
-  { senha: 'isabelamadrinha', nome: 'Isabella', papel: 'Madrinha', genero: 'f', arquivo: 'manual-madrinha.html', convite: 'padrinho' },
+  { senha: 'isabellamadrinha', apelidos: ['isabelamadrinha'], nome: 'Isabella', papel: 'Madrinha', genero: 'f', arquivo: 'manual-madrinha.html', convite: 'padrinho' },
   { senha: 'marcelamadrinha', nome: 'Marcela', papel: 'Madrinha', genero: 'f', arquivo: 'manual-madrinha.html', convite: 'padrinho' },
   { senha: 'priscilamadrinha', nome: 'Priscila', papel: 'Madrinha', genero: 'f', arquivo: 'manual-madrinha.html', convite: 'padrinho' },
   { senha: 'geovanadamadehonra', nome: 'Geovana', papel: 'Demoiselle', genero: 'f', arquivo: 'manual-demoiselle.html', convite: 'cortejo' },
@@ -2285,6 +2285,8 @@ const MANUAIS_DB = [
 ];
 
 function normalizarSenha(s) { return (s || '').trim().toLowerCase().replace(/\s+/g, ''); }
+/* a senha vale pela grafia atual ou por qualquer grafia antiga já enviada (apelidos) */
+function senhaConfere(item, val) { return normalizarSenha(item.senha) === val || (item.apelidos || []).some((a) => normalizarSenha(a) === val); }
 
 function saudacaoManual(genero) {
   if (genero === 'f') return 'Bem-vinda';
@@ -2306,7 +2308,7 @@ function autenticarManual(ev) {
   ev.preventDefault();
   const val = normalizarSenha(document.getElementById('manual-senha').value);
   const status = document.getElementById('manual-login-status');
-  const found = MANUAIS_DB.find((item) => normalizarSenha(item.senha) === val);
+  const found = MANUAIS_DB.find((item) => senhaConfere(item, val));
   if (found) {
     status.textContent = '';
     document.getElementById('manual-login-form').style.display = 'none';

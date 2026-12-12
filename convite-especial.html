@@ -130,7 +130,7 @@ const CONVITE_DB = [
   { senha: 'alinemadrinha', nome: 'Aline', papel: 'Madrinha', genero: 'f', convite: 'padrinho' },
   { senha: 'alanamadrinha', nome: 'Alana', papel: 'Madrinha', genero: 'f', convite: 'padrinho' },
   { senha: 'manzanomadrinha', nome: 'Adriana Manzano', papel: 'Madrinha', genero: 'f', convite: 'padrinho' },
-  { senha: 'isabelamadrinha', nome: 'Isabella', papel: 'Madrinha', genero: 'f', convite: 'padrinho' },
+  { senha: 'isabellamadrinha', apelidos: ['isabelamadrinha'], nome: 'Isabella', papel: 'Madrinha', genero: 'f', convite: 'padrinho' },
   { senha: 'marcelamadrinha', nome: 'Marcela', papel: 'Madrinha', genero: 'f', convite: 'padrinho' },
   { senha: 'priscilamadrinha', nome: 'Priscila', papel: 'Madrinha', genero: 'f', convite: 'padrinho' },
   { senha: 'geovanadamadehonra', nome: 'Geovana', papel: 'Demoiselle', genero: 'f', convite: 'cortejo' },
@@ -169,6 +169,8 @@ let db = null;
 const APPCHECK_SITE_KEY = '';
 
 function normalizarSenha(s) { return (s || '').trim().toLowerCase().replace(/\s+/g, ''); }
+/* a senha vale pela grafia atual ou por qualquer grafia antiga já enviada (apelidos) */
+function senhaConfere(item, val) { return normalizarSenha(item.senha) === val || (item.apelidos || []).some((a) => normalizarSenha(a) === val); }
 function getParam(name) { return new URLSearchParams(location.search).get(name); }
 
 function saudacao(genero) {
@@ -274,7 +276,7 @@ function usarRespostaLocal(found) {
   } catch (e) { console.log('Erro ao iniciar o Firebase:', e); }
 
   const val = normalizarSenha(getParam('p'));
-  const found = CONVITE_DB.find((item) => normalizarSenha(item.senha) === val);
+  const found = CONVITE_DB.find((item) => senhaConfere(item, val));
   if (!found) { telaInvalida(); return; }
   PESSOA_ATUAL = found;
 
